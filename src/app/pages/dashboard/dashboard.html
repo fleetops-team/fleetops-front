@@ -1,1 +1,98 @@
-<p>dashboard works!</p>
+
+<div class="dashboard">
+  <section class="dashboard-intro">
+    <div>
+      <p class="eyebrow">FLEET OVERVIEW</p>
+      <h2>Fleet Overview</h2>
+      <p>Monitor your fleet operations and delivery performance.</p>
+    </div>
+    <span class="overview-label">Operations overview</span>
+  </section>
+
+  <section class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Total Orders</span>
+        <span class="stat-icon"><lucide-icon [img]="Package" [size]="22"></lucide-icon></span>
+      </div>
+      <strong>—</strong>
+      <small>Awaiting backend data</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Active Deliveries</span>
+        <span class="stat-icon"><lucide-icon [img]="Truck" [size]="22"></lucide-icon></span>
+      </div>
+      <strong>—</strong>
+      <small>Awaiting backend data</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Available Drivers</span>
+        <span class="stat-icon"><lucide-icon [img]="UserRound" [size]="22"></lucide-icon></span>
+      </div>
+      <strong>—</strong>
+      <small>Awaiting backend data</small>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-top">
+        <span>Fleet Vehicles</span>
+        <span class="stat-icon"><lucide-icon [img]="CarFront" [size]="22"></lucide-icon></span>
+      </div>
+      <strong>—</strong>
+      <small>Awaiting backend data</small>
+    </div>
+  </section>
+
+  <section class="analytics-grid">
+    <div class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Delivery Performance</h3>
+          <p>Delivery activity and trends</p>
+        </div>
+        <span class="panel-tag">Overview</span>
+      </div>
+
+      <div class="empty-state">
+        <span class="empty-icon"><lucide-icon [img]="ChartNoAxesColumn" [size]="28"></lucide-icon></span>
+        <h4>No performance data yet</h4>
+        <p>Charts will appear when delivery data is available.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <div>
+          <h3>Fleet Status</h3>
+          <p>Current operational availability</p>
+        </div>
+      </div>
+
+      <div class="empty-state">
+        <span class="empty-icon"><lucide-icon [img]="Truck" [size]="28"></lucide-icon></span>
+        <h4>No fleet data yet</h4>
+        <p>Vehicle status will appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel recent-orders">
+    <div class="panel-heading">
+      <div>
+        <h3>Recent Orders</h3>
+        <p>Latest customer orders</p>
+      </div>
+      <a routerLink="/orders" class="view-all">View all orders →</a>
+    </div>
+
+    <div class="empty-state compact">
+      <span class="empty-icon"><lucide-icon [img]="ClipboardList" [size]="28"></lucide-icon></span>
+      <h4>No orders to display</h4>
+      <p>Recent orders will appear here once connected to the backend.</p>
+    </div>
+  </section>
+</div>
