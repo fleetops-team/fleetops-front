@@ -1,1 +1,42 @@
-<p>header works!</p>
+
+<header class="header">
+  <div class="header-title">
+    <div class="breadcrumb">
+      <span>Workspace</span>
+      <span class="separator">/</span>
+      <span class="current">{{ currentPage().title }}</span>
+    </div>
+
+    <h1>{{ currentPage().title }}</h1>
+    <p>{{ currentPage().subtitle }}</p>
+  </div>
+
+  <div class="header-actions">
+    <div class="search-display">
+      <lucide-icon [img]="Search" [size]="17"></lucide-icon>
+      <span>Search</span>
+      <kbd>⌘ K</kbd>
+    </div>
+
+    <div class="notification-icon" aria-label="Notifications">
+      <lucide-icon [img]="Bell" [size]="20"></lucide-icon>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <div class="header-user">
+      <div class="avatar">A</div>
+
+      <div class="user-details">
+        <strong>Administrator</strong>
+        <span>Fleet Manager</span>
+      </div>
+
+      <lucide-icon
+        [img]="ChevronDown"
+        [size]="16"
+        class="chevron">
+      </lucide-icon>
+    </div>
+  </div>
+</header>

@@ -1,1 +1,55 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --color-primary: #142b49;
+  --color-secondary: #147d86;
+  --color-accent: #2bb7a8;
+  --color-background: #f3f7fa;
+  --color-surface: #ffffff;
+  --color-text: #1d3048;
+  --color-muted: #718096;
+  --color-border: #e4eaf0;
+  --color-warning: #f59e42;
+  --color-danger: #e45d66;
+  --color-success: #22a879;
+
+  --radius-card: 16px;
+  --shadow-card: 0 4px 24px rgba(20, 43, 73, 0.05);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--color-background);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+}
+
+::selection {
+  background: #c8f2eb;
+  color: var(--color-primary);
+}

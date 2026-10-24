@@ -1,1 +1,57 @@
-<p>sidebar works!</p>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">
+      <lucide-icon [img]="Route" [size]="26"></lucide-icon>
+    </div>
+
+    <div class="brand-text">
+      <strong>FleetOps</strong>
+      <span>Fleet Management</span>
+    </div>
+  </div>
+
+  <div class="nav-label">WORKSPACE</div>
+
+  <nav class="navigation">
+    <a routerLink="/dashboard" routerLinkActive="active">
+      <lucide-icon [img]="LayoutDashboard" [size]="19"></lucide-icon>
+      <span>Dashboard</span>
+    </a>
+
+    <a routerLink="/customers" routerLinkActive="active">
+      <lucide-icon [img]="Users" [size]="19"></lucide-icon>
+      <span>Customers</span>
+    </a>
+
+    <a routerLink="/orders" routerLinkActive="active">
+      <lucide-icon [img]="Package" [size]="19"></lucide-icon>
+      <span>Orders</span>
+    </a>
+
+    <a routerLink="/deliveries" routerLinkActive="active">
+      <lucide-icon [img]="Truck" [size]="19"></lucide-icon>
+      <span>Deliveries</span>
+    </a>
+
+    <a routerLink="/drivers" routerLinkActive="active">
+      <lucide-icon [img]="UserRound" [size]="19"></lucide-icon>
+      <span>Drivers</span>
+    </a>
+
+    <a routerLink="/vehicles" routerLinkActive="active">
+      <lucide-icon [img]="CarFront" [size]="19"></lucide-icon>
+      <span>Vehicles</span>
+    </a>
+
+    <a routerLink="/incidents" routerLinkActive="active">
+      <lucide-icon [img]="AlertTriangle" [size]="19"></lucide-icon>
+      <span>Incidents</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>
+    <span>FleetOps System</span>
+    <span class="version">v1.0</span>
+  </div>
+</aside>

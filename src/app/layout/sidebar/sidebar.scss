@@ -1,0 +1,105 @@
+.sidebar {
+  width: 250px;
+  height: 100vh;
+  background: var(--color-primary);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 16px 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 40px;
+}
+
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #2bb7a8, #147d86);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 21px;
+    letter-spacing: -0.7px;
+  }
+
+  span {
+    color: #9bacc2;
+    font-size: 11px;
+  }
+}
+
+.nav-label {
+  padding: 0 14px;
+  color: #8295ad;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  margin-bottom: 16px;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 14px;
+    border-radius: 11px;
+    color: #bdcadd;
+    font-size: 13px;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.07);
+      color: white;
+    }
+
+    &.active {
+      background: rgba(43, 183, 168, 0.15);
+      color: #6be1d3;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 #2bb7a8;
+    }
+  }
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #a6b8cd;
+  font-size: 11px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2bb7a8;
+}
+
+.version {
+  margin-left: auto;
+  color: #8295ad;
+}

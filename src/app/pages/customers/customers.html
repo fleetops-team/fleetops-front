@@ -1,1 +1,175 @@
-<p>customers works!</p>
+<div class="customers-page">
+  <div class="page-heading">
+    <div>
+        <span class="eyebrow">CUSTOMER DIRECTORY</span>
+        <h2>Customers Management</h2>
+        <p>Manage your customers and their contact information.</p>
+    </div>
+    <button type="button" class="add-customer-btn" (click)="openAddForm()">
+        <span>+</span>
+        Add Customer
+    </button>
+</div>
+  <div class="customer-toolbar">
+  <input
+    type="search"
+    placeholder="Search customers by name, email or phone..."
+    [(ngModel)]="searchTerm"
+  />
+</div>
+  <section class="customers-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Customers</h3>
+        <p>Your registered business customers</p>
+      </div>
+
+      <span class="customer-count">
+        {{ filteredCustomers.length }} customers
+      </span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">
+      Loading customers...
+    </p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadCustomers()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error && customers.length === 0"
+         class="state-message">
+      No customers found.
+    </div>
+
+    <div *ngIf="!loading && !error && filteredCustomers.length > 0"
+         class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Created At</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let customer of filteredCustomers">
+            <td>
+              <div class="customer-cell">
+                <span class="customer-avatar">
+                  {{ customer.name.charAt(0).toUpperCase() }}
+                </span>
+                <div>
+                  <strong>{{ customer.name }}</strong>
+                  <small>ID #{{ customer.id }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ customer.email }}</td>
+            <td>{{ customer.phone || '—' }}</td>
+            <td>{{ customer.createdAt | date:'dd MMM yyyy' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<!-- Add Customer Modal -->
+<div
+  *ngIf="showAddForm"
+  class="modal-overlay"
+  (click)="closeAddForm()"
+>
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="add-customer-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">CUSTOMER MANAGEMENT</span>
+        <h2 id="add-customer-title">Add New Customer</h2>
+        <p>Enter the details to register a new customer.</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close"
+        (click)="closeAddForm()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form
+    class="customer-form"
+    #customerForm="ngForm"
+    (ngSubmit)="saveCustomer()"
+    >
+      <div class="form-field">
+        <label for="customer-name">Customer Name *</label>
+        <input
+          id="customer-name"
+          type="text"
+          name="name"
+          placeholder="e.g. Carrefour Paris"
+          [(ngModel)]="newCustomer.name"
+          required
+          maxlength="150"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="customer-email">Email Address *</label>
+        <input
+          id="customer-email"
+          type="email"
+          name="email"
+          placeholder="e.g. contact@company.com"
+          [(ngModel)]="newCustomer.email"
+          required
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="customer-phone">Phone Number</label>
+        <input
+          id="customer-phone"
+          type="tel"
+          name="phone"
+          placeholder="e.g. 0612345678"
+          [(ngModel)]="newCustomer.phone"
+          maxlength="30"
+        />
+      </div>
+      <p *ngIf="saveError" class="form-error">
+        {{ saveError }}
+      </p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeAddForm()"
+        >
+          Cancel
+        </button>
+
+        <button
+        type="submit"
+        class="save-btn"
+        [disabled]="customerForm.invalid || saving"
+        >
+        {{ saving ? 'Creating...' : 'Create Customer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
