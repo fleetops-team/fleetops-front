@@ -1,1 +1,241 @@
-<p>drivers works!</p>
+<div class="drivers-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">DRIVER DIRECTORY</span>
+      <h2>Drivers Management</h2>
+      <p>Manage your drivers and their availability.</p>
+    </div>
+    <button type="button" class="add-btn" (click)="openAddForm()">
+      <span>+</span>
+      Add Driver
+    </button>
+  </div>
+
+  <p *ngIf="successMessage" class="success-message">{{ successMessage }}</p>
+
+  <div class="drivers-toolbar">
+    <input
+      type="search"
+      placeholder="Search drivers by name, license or phone..."
+      [(ngModel)]="searchTerm"
+    />
+    <select [(ngModel)]="availabilityFilter" aria-label="Filter by availability">
+      <option value="ALL">All drivers</option>
+      <option value="AVAILABLE">Available</option>
+      <option value="UNAVAILABLE">Unavailable</option>
+    </select>
+  </div>
+
+  <section class="drivers-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Drivers</h3>
+        <p>{{ availableCount }} available out of {{ drivers.length }}</p>
+      </div>
+
+      <span class="driver-count">{{ filteredDrivers.length }} drivers</span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">Loading drivers...</p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadDrivers()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error && drivers.length === 0" class="state-message">
+      No drivers found.
+    </div>
+
+    <div
+      *ngIf="!loading && !error && drivers.length > 0 && filteredDrivers.length === 0"
+      class="state-message"
+    >
+      No driver matches your search.
+    </div>
+
+    <div *ngIf="!loading && filteredDrivers.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>License</th>
+            <th>Phone</th>
+            <th>Availability</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let driver of filteredDrivers">
+            <td>
+              <div class="driver-cell">
+                <span class="driver-avatar">{{ initials(driver) }}</span>
+                <div>
+                  <strong>{{ driver.firstName }} {{ driver.lastName }}</strong>
+                  <small>ID #{{ driver.id }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ driver.licenseNumber }}</td>
+            <td>{{ driver.phone || '—' }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="badge"
+                [class.badge-available]="driver.available"
+                [class.badge-unavailable]="!driver.available"
+                [disabled]="togglingId === driver.id"
+                title="Click to change availability"
+                (click)="toggleAvailability(driver)"
+              >
+                {{ driver.available ? 'Available' : 'Unavailable' }}
+              </button>
+            </td>
+
+            <td class="actions-col">
+              <button type="button" class="action-btn" (click)="openEditForm(driver)">
+                Edit
+              </button>
+              <button type="button" class="action-btn action-danger" (click)="askDelete(driver)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Add / Edit Driver Modal -->
+<div *ngIf="showForm" class="modal-overlay" (click)="closeForm()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="driver-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DRIVER MANAGEMENT</span>
+        <h2 id="driver-form-title">{{ editingDriver ? 'Edit Driver' : 'Add New Driver' }}</h2>
+        <p>
+          {{ editingDriver ? 'Update the driver details.' : 'Enter the details to register a new driver.' }}
+        </p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="closeForm()">×</button>
+    </div>
+
+    <form class="driver-form" #driverForm="ngForm" (ngSubmit)="saveDriver()">
+      <div class="form-field">
+        <label for="driver-first-name">First Name *</label>
+        <input
+          id="driver-first-name"
+          type="text"
+          name="firstName"
+          placeholder="e.g. Lucas"
+          [(ngModel)]="form.firstName"
+          required
+          maxlength="100"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="driver-last-name">Last Name *</label>
+        <input
+          id="driver-last-name"
+          type="text"
+          name="lastName"
+          placeholder="e.g. Bernard"
+          [(ngModel)]="form.lastName"
+          required
+          maxlength="100"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="driver-license">License Number *</label>
+        <input
+          id="driver-license"
+          type="text"
+          name="licenseNumber"
+          placeholder="e.g. DRV-004"
+          [(ngModel)]="form.licenseNumber"
+          required
+          maxlength="100"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="driver-phone">Phone Number</label>
+        <input
+          id="driver-phone"
+          type="tel"
+          name="phone"
+          placeholder="e.g. 0612345678"
+          [(ngModel)]="form.phone"
+          maxlength="30"
+        />
+      </div>
+
+      <div *ngIf="editingDriver" class="form-field">
+        <label for="driver-available">Availability</label>
+        <select id="driver-available" name="available" [(ngModel)]="form.available">
+          <option [ngValue]="true">Available</option>
+          <option [ngValue]="false">Unavailable</option>
+        </select>
+      </div>
+
+      <p *ngIf="saveError" class="form-error">{{ saveError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+
+        <button type="submit" class="save-btn" [disabled]="driverForm.invalid || saving">
+          {{ saving ? 'Saving...' : (editingDriver ? 'Save Changes' : 'Create Driver') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="driverToDelete" class="modal-overlay" (click)="cancelDelete()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="driver-delete-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DRIVER MANAGEMENT</span>
+        <h2 id="driver-delete-title">Delete Driver</h2>
+        <p>
+          Are you sure you want to delete
+          <strong>{{ driverToDelete.firstName }} {{ driverToDelete.lastName }}</strong>?
+          The driver will no longer appear in the list.
+        </p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="cancelDelete()">×</button>
+    </div>
+
+    <div class="delete-body">
+      <p *ngIf="deleteError" class="form-error">{{ deleteError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="cancelDelete()">Cancel</button>
+        <button type="button" class="danger-btn" [disabled]="deleting" (click)="confirmDelete()">
+          {{ deleting ? 'Deleting...' : 'Delete Driver' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
