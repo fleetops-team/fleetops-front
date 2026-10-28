@@ -138,4 +138,25 @@ describe('Drivers', () => {
     loadWith([mockDrivers[1]]);
     expect(component.drivers.length).toBe(1);
   });
+    it('should reject an invalid license number format', () => {
+    loadWith(mockDrivers);
+
+    component.openAddForm();
+    component.form = { firstName: 'Hugo', lastName: 'Petit', phone: '', licenseNumber: 'ABC123', available: true };
+    component.saveDriver();
+
+    expect(component.saveError).toContain('format DRV-123');
+    http.expectNone(r => r.method === 'POST');
+  });
+
+  it('should reject an invalid phone number', () => {
+    loadWith(mockDrivers);
+
+    component.openAddForm();
+    component.form = { firstName: 'Hugo', lastName: 'Petit', phone: '12345', licenseNumber: 'DRV-003', available: true };
+    component.saveDriver();
+
+    expect(component.saveError).toContain('valid French number');
+    http.expectNone(r => r.method === 'POST');
+  });
 });

@@ -7,6 +7,8 @@ import { Driver } from '../../core/models/driver.model';
 import { DriverService } from '../../core/services/driver.service';
 
 type AvailabilityFilter = 'ALL' | 'AVAILABLE' | 'UNAVAILABLE';
+const LICENSE_PATTERN = /^DRV-\d{3,6}$/;
+const PHONE_PATTERN = /^0[1-9]\d{8}$/;
 
 interface DriverForm {
   firstName: string;
@@ -129,8 +131,8 @@ export class Drivers implements OnInit {
     const data = {
       firstName: this.form.firstName.trim(),
       lastName: this.form.lastName.trim(),
-      phone: this.form.phone.trim() || null,
-      licenseNumber: this.form.licenseNumber.trim()
+      phone: this.form.phone.replace(/[\s.]/g, '') || null,
+      licenseNumber: this.form.licenseNumber.trim().toUpperCase()
     };
 
     if (!data.firstName || !data.lastName || !data.licenseNumber) {
@@ -138,6 +140,15 @@ export class Drivers implements OnInit {
       return;
     }
 
+    if (!LICENSE_PATTERN.test(data.licenseNumber)) {
+      this.saveError = 'License number must follow the format DRV-123.';
+      return;
+    }
+
+    if (data.phone !== null && !PHONE_PATTERN.test(data.phone)) {
+      this.saveError = 'Phone must be a valid French number, e.g. 0612345678.';
+      return;
+    }
     this.saving = true;
     this.saveError = '';
 

@@ -7,6 +7,7 @@ import { Vehicle, VehicleStatus } from '../../core/models/vehicle.model';
 import { VehicleService } from '../../core/services/vehicle.service';
 
 type StatusFilter = 'ALL' | VehicleStatus;
+const REGISTRATION_PATTERN = /^[A-Z]{2}-\d{3}-[A-Z]{2}$/;
 
 interface VehicleForm {
   registrationNumber: string;
@@ -126,11 +127,21 @@ export class Vehicles implements OnInit {
   saveVehicle(): void {
     if (this.saving) return;
 
-    const registrationNumber = this.form.registrationNumber.trim();
+    const registrationNumber = this.form.registrationNumber.trim().toUpperCase();
     const capacityKg = this.form.capacityKg;
 
     if (!registrationNumber || capacityKg === null || capacityKg <= 0) {
       this.saveError = 'Registration number and a capacity greater than 0 are required.';
+      return;
+    }
+
+    if (!REGISTRATION_PATTERN.test(registrationNumber)) {
+      this.saveError = 'Registration number must follow the format AB-123-CD.';
+      return;
+    }
+
+    if (capacityKg > 99999999.99) {
+      this.saveError = 'Capacity is too large.';
       return;
     }
 

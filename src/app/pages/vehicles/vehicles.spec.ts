@@ -148,4 +148,14 @@ describe('Vehicles', () => {
     loadWith([mockVehicles[1]]);
     expect(component.vehicles.length).toBe(1);
   });
+    it('should reject an invalid registration format', () => {
+    loadWith(mockVehicles);
+
+    component.openAddForm();
+    component.form = { registrationNumber: 'ABC123', model: '', capacityKg: 900, status: 'AVAILABLE' };
+    component.saveVehicle();
+
+    expect(component.saveError).toContain('format AB-123-CD');
+    http.expectNone(r => r.method === 'POST');
+  });
 });
