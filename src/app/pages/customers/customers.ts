@@ -17,21 +17,39 @@ export class Customers implements OnInit {
   customers: Customer[] = [];
   searchTerm = '';
   showAddForm = false;
+  editingCustomerId: number | null = null;
   newCustomer = {
     name: '',
     email: '',
     phone: ''
   };
   openAddForm(): void {
+    this.editingCustomerId = null;
     this.newCustomer = {
       name: '',
       email: '',
       phone: ''
     };
+    this.saveError = '';
     this.showAddForm = true;
   }
+  openEditForm(customer: Customer): void {
+    this.editingCustomerId = customer.id;
+
+    this.newCustomer = {
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phone ?? ''
+    };
+
+    this.saveError = '';
+    this.showAddForm = true;
+  }
+
   closeAddForm(): void {
     this.showAddForm = false;
+    this.editingCustomerId = null;
+    this.saveError = '';
   }
   loading = true;
   error = '';
@@ -70,13 +88,14 @@ export class Customers implements OnInit {
   );
 }
 
+
 saveCustomer(): void {
   if (this.saving) return;
 
   const customer = {
     name: this.newCustomer.name.trim(),
     email: this.newCustomer.email.trim(),
-    phone: this.newCustomer.phone.trim()
+    phone: this.newCustomer.phone.trim() || null
   };
 
   if (!customer.name || !customer.email) {
@@ -87,7 +106,13 @@ saveCustomer(): void {
   this.saving = true;
   this.saveError = '';
 
-  this.customerService.create(customer).subscribe({
+  const isEditing = this.editingCustomerId !== null;
+
+  const request = isEditing
+    ? this.customerService.update(this.editingCustomerId!, customer)
+    : this.customerService.create(customer);
+
+  request.subscribe({
     next: () => {
       this.saving = false;
       this.closeAddForm();
@@ -96,12 +121,45 @@ saveCustomer(): void {
     },
     error: (err) => {
       this.saving = false;
-      this.saveError =
-        err.status === 409
-          ? 'A customer with this email already exists.'
+
+      if (err.status === 409) {
+        this.saveError = 'A customer with this email already exists.';
+      } else if (err.status === 400) {
+        this.saveError = 'Please check the customer information.';
+      } else if (err.status === 404) {
+        this.saveError = 'Customer not found.';
+      } else {
+        this.saveError = isEditing
+          ? 'Unable to update customer. Please try again.'
           : 'Unable to create customer. Please try again.';
+      }
     }
   });
 }
+
+deleteCustomer(customer: Customer): void {
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${customer.name}"?`
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.customerService.delete(customer.id).subscribe({
+    next: () => {
+      this.loadCustomers();
+    },
+    error: (err) => {
+      if (err.status === 409) {
+        this.error = 'This customer cannot be deleted because it has associated orders.';
+      } else {
+        this.error = 'Unable to delete customer. Please try again.';
+      }
+    }
+  });
+}
+
+
 
 }

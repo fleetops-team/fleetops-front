@@ -52,6 +52,7 @@
             <th>Email</th>
             <th>Phone</th>
             <th>Created At</th>
+            <th>Actions</th>
           </tr>
         </thead>
 
@@ -72,6 +73,22 @@
             <td>{{ customer.email }}</td>
             <td>{{ customer.phone || '—' }}</td>
             <td>{{ customer.createdAt | date:'dd MMM yyyy' }}</td>
+            <td class="customer-actions">
+              <button
+              type="button"
+              class="edit-btn"
+              (click)="openEditForm(customer)"
+              >
+              Edit
+            </button>
+            <button
+            type="button"
+            class="delete-btn"
+            (click)="deleteCustomer(customer)"
+            >
+            Delete
+          </button>
+        </td>
           </tr>
         </tbody>
       </table>
@@ -94,8 +111,15 @@
     <div class="modal-header">
       <div>
         <span class="eyebrow">CUSTOMER MANAGEMENT</span>
-        <h2 id="add-customer-title">Add New Customer</h2>
-        <p>Enter the details to register a new customer.</p>
+        <h2 id="add-customer-title">
+          {{ editingCustomerId !== null ? 'Edit Customer' : 'Add New Customer' }}
+        </h2>
+        <p> 
+          {{ editingCustomerId !== null
+            ? 'Update the customer information.'
+            : 'Enter the details to register a new customer.' }}
+        </p>
+
       </div>
 
       <button
@@ -147,7 +171,14 @@
           placeholder="e.g. 0612345678"
           [(ngModel)]="newCustomer.phone"
           maxlength="30"
+          pattern="\+?[0-9][0-9 -]{7,28}"
+          #phoneInput="ngModel"
         />
+        <small
+          *ngIf="phoneInput.invalid && (phoneInput.dirty || phoneInput.touched)"
+          class="form-error"
+          >Invalid phone number format</small>
+
       </div>
       <p *ngIf="saveError" class="form-error">
         {{ saveError }}
@@ -167,7 +198,9 @@
         class="save-btn"
         [disabled]="customerForm.invalid || saving"
         >
-        {{ saving ? 'Creating...' : 'Create Customer' }}
+        {{ saving
+          ? (editingCustomerId !== null ? 'Updating...' : 'Creating...')
+          : (editingCustomerId !== null ? 'Save Changes' : 'Create Customer') }}
         </button>
       </div>
     </form>
