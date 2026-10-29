@@ -1,1 +1,232 @@
-<p>orders works!</p>
+
+<div class="orders-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">ORDER MANAGEMENT</span>
+      <h2>Orders Management</h2>
+      <p>Manage customer orders, weights and order statuses.</p>
+    </div>
+
+    <button type="button" class="add-order-btn" (click)="openAddForm()">
+      <span>+</span>
+      Add Order
+    </button>
+  </div>
+
+  <div class="order-toolbar">
+    <input
+      type="search"
+      placeholder="Search by order ID or customer..."
+      [(ngModel)]="searchTerm"
+      aria-label="Search orders"
+    />
+
+    <select [(ngModel)]="statusFilter" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option *ngFor="let status of statuses" [value]="status">
+        {{ status }}
+      </option>
+    </select>
+  </div>
+
+  <section class="orders-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Orders</h3>
+        <p>Orders registered in the system</p>
+      </div>
+      <span class="order-count">{{ filteredOrders.length }} orders</span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">Loading orders...</p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadOrders()">Retry</button>
+    </div>
+
+    <div
+      *ngIf="!loading && !error && filteredOrders.length === 0"
+      class="state-message"
+    >
+      No orders found.
+    </div>
+
+    <div
+      *ngIf="!loading && !error && filteredOrders.length > 0"
+      class="table-wrapper"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Order Date</th>
+            <th>Total Weight</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let order of filteredOrders">
+            <td>
+              <strong class="order-id">#{{ order.id }}</strong>
+            </td>
+
+            <td>
+              <div class="customer-cell">
+                <span class="customer-avatar">
+                  {{ order.customerName.charAt(0).toUpperCase() }}
+                </span>
+                <div>
+                  <strong>{{ order.customerName }}</strong>
+                  <small>ID #{{ order.customerId }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ order.orderDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ order.totalWeight }} kg</td>
+
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + order.status.toLowerCase()">
+                {{ order.status }}
+              </span>
+            </td>
+
+            <td>
+              <div class="row-actions">
+                <button
+                  type="button"
+                  class="action-btn"
+                  (click)="openEditForm(order)"
+                  aria-label="Edit order"
+                >
+                  Edit
+                </button>
+
+                <select
+                  [ngModel]="order.status"
+                  (ngModelChange)="updateStatus(order, $event)"
+                  [attr.aria-label]="'Change status for order ' + order.id"
+                >
+                  <option
+                    *ngFor="let status of statuses"
+                    [ngValue]="status"
+                    [disabled]="status === order.status"
+                  >
+                    {{ status }}
+                  </option>
+                </select>
+
+                <button
+                  type="button"
+                  class="action-btn delete-btn"
+                  (click)="deleteOrder(order)"
+                  aria-label="Delete order"
+                >
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<div
+  *ngIf="showForm"
+  class="modal-overlay"
+  (click)="closeForm()"
+>
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="order-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">ORDER MANAGEMENT</span>
+        <h2 id="order-form-title">
+          {{ editingOrder ? 'Edit Order' : 'Add New Order' }}
+        </h2>
+        <p>Enter the customer and order weight.</p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close"
+        (click)="closeForm()"
+      >
+        ×
+      </button>
+    </div>
+
+    <form
+      class="order-form"
+      #orderForm="ngForm"
+      (ngSubmit)="saveOrder()"
+    >
+      <div class="form-field">
+        <label for="order-customer">Customer *</label>
+        <select
+          id="order-customer"
+          name="customerId"
+          [(ngModel)]="newOrder.customerId"
+          required
+        >
+          <option [ngValue]="0" disabled>Select a customer</option>
+          <option *ngFor="let customer of customers" [ngValue]="customer.id">
+            {{ customer.name }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="order-weight">Total weight (kg) *</label>
+        <input
+          id="order-weight"
+          type="number"
+          name="totalWeight"
+          [(ngModel)]="newOrder.totalWeight"
+          min="0.01"
+          step="0.01"
+          required
+        />
+      </div>
+
+      <p *ngIf="saveError" class="form-error">{{ saveError }}</p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          (click)="closeForm()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="orderForm.invalid || saving"
+        >
+          {{
+            saving
+              ? 'Saving...'
+              : editingOrder
+                ? 'Save Changes'
+                : 'Create Order'
+          }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
