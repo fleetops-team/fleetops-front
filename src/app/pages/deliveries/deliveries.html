@@ -1,1 +1,241 @@
-<p>deliveries works!</p>
+<div class="deliveries-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">DELIVERY TRACKING</span>
+      <h2>Deliveries Management</h2>
+      <p>Plan deliveries, assign drivers and vehicles, and follow their progress.</p>
+    </div>
+    <button type="button" class="add-delivery-btn" (click)="openCreateForm()">
+      <span>+</span>
+      New Delivery
+    </button>
+  </div>
+
+  <div class="delivery-toolbar">
+    <input
+      type="search"
+      placeholder="Search by delivery, order, customer, driver or vehicle..."
+      [(ngModel)]="searchTerm"
+    />
+
+    <select [(ngModel)]="statusFilter" (ngModelChange)="applyFilters()" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      <option *ngFor="let status of statuses" [value]="status">{{ statusLabel(status) }}</option>
+    </select>
+
+    <select [(ngModel)]="driverFilter" (ngModelChange)="applyFilters()" aria-label="Filter by driver">
+      <option [ngValue]="null">All drivers</option>
+      <option *ngFor="let driver of drivers" [ngValue]="driver.id">{{ driverLabel(driver) }}</option>
+    </select>
+  </div>
+
+  <p *ngIf="actionSuccess" class="success-banner">{{ actionSuccess }}</p>
+  <p *ngIf="actionError" class="error-banner">{{ actionError }}</p>
+  <p *ngIf="lookupError" class="error-banner">{{ lookupError }}</p>
+
+  <section class="deliveries-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Deliveries</h3>
+        <p>Orders scheduled for delivery</p>
+      </div>
+
+      <span class="delivery-count">{{ filteredDeliveries.length }} deliveries</span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">Loading deliveries...</p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadDeliveries()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error && deliveries.length === 0" class="state-message">
+      No deliveries found.
+    </div>
+
+    <div *ngIf="!loading && !error && deliveries.length > 0 && filteredDeliveries.length === 0"
+         class="state-message">
+      No delivery matches your search.
+    </div>
+
+    <div *ngIf="!loading && !error && filteredDeliveries.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Delivery</th>
+            <th>Order</th>
+            <th>Driver</th>
+            <th>Vehicle</th>
+            <th>Planned</th>
+            <th>Status</th>
+            <th>Delivered At</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let delivery of filteredDeliveries">
+            <td>
+              <div class="delivery-cell">
+                <span class="delivery-avatar">#{{ delivery.id }}</span>
+              </div>
+            </td>
+
+            <td>
+              <strong>Order #{{ delivery.orderId }}</strong>
+              <small>{{ delivery.customerName }}</small>
+            </td>
+
+            <td>{{ delivery.driverName || '—' }}</td>
+            <td>{{ delivery.vehicleRegistrationNumber || '—' }}</td>
+
+            <td>
+              <strong>{{ delivery.plannedDate | date:'dd MMM yyyy' }}</strong>
+              <small>
+                {{ delivery.timeWindowStart | slice:0:5 }} – {{ delivery.timeWindowEnd | slice:0:5 }}
+              </small>
+            </td>
+
+            <td>
+              <span class="status-badge" [ngClass]="'status-' + delivery.status.toLowerCase()">
+                {{ statusLabel(delivery.status) }}
+              </span>
+            </td>
+
+            <td>{{ delivery.deliveredAt ? (delivery.deliveredAt | date:'dd MMM yyyy, HH:mm') : '—' }}</td>
+
+            <td>
+              <div class="row-actions">
+                <button
+                  *ngFor="let action of actionsFor(delivery)"
+                  type="button"
+                  class="action-btn"
+                  [ngClass]="'tone-' + action.tone"
+                  (click)="runAction(delivery, action)"
+                >
+                  {{ action.label }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Create Delivery Modal -->
+<div *ngIf="showCreateForm" class="modal-overlay" (click)="closeCreateForm()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="create-delivery-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DELIVERY MANAGEMENT</span>
+        <h2 id="create-delivery-title">New Delivery</h2>
+        <p>Choose a confirmed order and schedule its delivery.</p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="closeCreateForm()">×</button>
+    </div>
+
+    <form class="delivery-form" #createForm="ngForm" (ngSubmit)="saveDelivery()">
+      <div class="form-field">
+        <label for="delivery-order">Order *</label>
+        <select id="delivery-order" name="orderId" [(ngModel)]="newDelivery.orderId" required>
+          <option [ngValue]="null" disabled>Select an order</option>
+          <option *ngFor="let order of availableOrders" [ngValue]="order.id">{{ orderLabel(order) }}</option>
+        </select>
+        <small *ngIf="availableOrders.length === 0" class="field-hint">
+          No confirmed order without delivery is available.
+        </small>
+      </div>
+
+      <div class="form-field">
+        <label for="delivery-date">Planned Date *</label>
+        <input id="delivery-date" type="date" name="plannedDate"
+               [(ngModel)]="newDelivery.plannedDate" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="delivery-start">Window Start *</label>
+          <input id="delivery-start" type="time" name="timeWindowStart"
+                 [(ngModel)]="newDelivery.timeWindowStart" required />
+        </div>
+
+        <div class="form-field">
+          <label for="delivery-end">Window End *</label>
+          <input id="delivery-end" type="time" name="timeWindowEnd"
+                 [(ngModel)]="newDelivery.timeWindowEnd" required />
+        </div>
+      </div>
+
+      <p *ngIf="saveError" class="form-error">{{ saveError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeCreateForm()">Cancel</button>
+        <button type="submit" class="save-btn" [disabled]="createForm.invalid || saving">
+          {{ saving ? 'Creating...' : 'Create Delivery' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assign Driver and Vehicle Modal -->
+<div *ngIf="assigningDelivery" class="modal-overlay" (click)="closeAssignForm()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="assign-delivery-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">DELIVERY MANAGEMENT</span>
+        <h2 id="assign-delivery-title">Assign Delivery #{{ assigningDelivery.id }}</h2>
+        <p>Select an available driver and an available vehicle.</p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="closeAssignForm()">×</button>
+    </div>
+
+    <form class="delivery-form" #assignForm="ngForm" (ngSubmit)="saveAssignment()">
+      <div class="form-field">
+        <label for="assign-driver">Driver *</label>
+        <select id="assign-driver" name="driverId" [(ngModel)]="assignment.driverId" required>
+          <option [ngValue]="null" disabled>Select a driver</option>
+          <option *ngFor="let driver of drivers" [ngValue]="driver.id" [disabled]="!isDriverAvailable(driver)">
+            {{ driverLabel(driver) }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="assign-vehicle">Vehicle *</label>
+        <select id="assign-vehicle" name="vehicleId" [(ngModel)]="assignment.vehicleId" required>
+          <option [ngValue]="null" disabled>Select a vehicle</option>
+          <option *ngFor="let vehicle of vehicles" [ngValue]="vehicle.id" [disabled]="!isVehicleAvailable(vehicle)">
+            {{ vehicleLabel(vehicle) }}
+          </option>
+        </select>
+      </div>
+
+      <p *ngIf="assignError" class="form-error">{{ assignError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeAssignForm()">Cancel</button>
+        <button type="submit" class="save-btn" [disabled]="assignForm.invalid || saving">
+          {{ saving ? 'Assigning...' : 'Assign' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,8 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-import { Delivery, DeliveryRequest } from '../models/delivery.model';
+import {
+  Delivery,
+  DeliveryAssignmentRequest,
+  DeliveryFilters,
+  DeliveryRequest,
+  DeliveryStatusRequest,
+  DriverOption,
+  OrderOption,
+  VehicleOption
+} from '../models/delivery.model';
 
 @Injectable({
   providedIn: 'root'
@@ -10,15 +19,20 @@ import { Delivery, DeliveryRequest } from '../models/delivery.model';
 export class DeliveryService {
 
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = '/api/deliverys';
+  private readonly apiUrl = '/api/deliveries';
 
-  // TODO : confirmer le chemin API avec le contrôleur Spring Boot.
-  // TODO : vérifier que les DTO backend correspondent aux modèles TypeScript.
-  // TODO : gérer les erreurs HTTP dans la page et afficher un message clair.
-  // TODO : ajouter les opérations métier propres à ce module.
+  getAll(filters: DeliveryFilters = {}): Observable<Delivery[]> {
+    let params = new HttpParams();
 
-  getAll(): Observable<Delivery[]> {
-    return this.http.get<Delivery[]>(this.apiUrl);
+    if (filters.driverId) {
+      params = params.set('driverId', filters.driverId);
+    }
+
+    if (filters.status) {
+      params = params.set('status', filters.status);
+    }
+
+    return this.http.get<Delivery[]>(this.apiUrl, { params });
   }
 
   getById(id: number): Observable<Delivery> {
@@ -29,11 +43,31 @@ export class DeliveryService {
     return this.http.post<Delivery>(this.apiUrl, data);
   }
 
-  update(id: number, data: DeliveryRequest): Observable<Delivery> {
+  updateSchedule(id: number, data: Omit<DeliveryRequest, 'orderId'>): Observable<Delivery> {
     return this.http.put<Delivery>(`${this.apiUrl}/${id}`, data);
+  }
+
+  assign(id: number, data: DeliveryAssignmentRequest): Observable<Delivery> {
+    return this.http.put<Delivery>(`${this.apiUrl}/${id}/assignment`, data);
+  }
+
+  changeStatus(id: number, data: DeliveryStatusRequest): Observable<Delivery> {
+    return this.http.patch<Delivery>(`${this.apiUrl}/${id}/status`, data);
   }
 
   delete(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  getOrderOptions(): Observable<OrderOption[]> {
+    return this.http.get<OrderOption[]>('/api/orders');
+  }
+
+  getDriverOptions(): Observable<DriverOption[]> {
+    return this.http.get<DriverOption[]>('/api/drivers');
+  }
+
+  getVehicleOptions(): Observable<VehicleOption[]> {
+    return this.http.get<VehicleOption[]>('/api/vehicles');
   }
 }

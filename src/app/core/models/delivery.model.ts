@@ -1,23 +1,61 @@
-// CONTRAT PROVISOIRE : à synchroniser avec le backend Spring Boot.
-// Les champs ci-dessous sont proposés, pas encore validés.
-
-// TODO AYA:
-// - Confirmer les champs avec l'entité Delivery du backend.
-// - Définir les statuts de livraison.
-// - Prévoir les dates de départ et de livraison si nécessaires.
-// - Gérer l'affectation d'un chauffeur et d'un véhicule disponibles.
+export type DeliveryStatus = 'PENDING' | 'PLANNED' | 'IN_PROGRESS' | 'DELIVERED' | 'FAILED';
 
 export interface Delivery {
   id: number;
   orderId: number;
+  customerName: string;
+  deliveryAddressId: number;
   driverId: number | null;
+  driverName: string | null;
   vehicleId: number | null;
-  status: string;
+  vehicleRegistrationNumber: string | null;
+  status: DeliveryStatus;
+  plannedDate: string;
+  timeWindowStart: string;
+  timeWindowEnd: string;
+  deliveredAt: string | null;
 }
 
 export interface DeliveryRequest {
   orderId: number;
-  driverId: number | null;
-  vehicleId: number | null;
-  status: string;
+  plannedDate: string;
+  timeWindowStart: string;
+  timeWindowEnd: string;
+}
+
+export interface DeliveryAssignmentRequest {
+  driverId: number;
+  vehicleId: number;
+}
+
+export interface DeliveryStatusRequest {
+  status: DeliveryStatus;
+}
+
+export interface DeliveryFilters {
+  driverId?: number | null;
+  status?: DeliveryStatus | null;
+}
+
+export interface OrderOption {
+  id: number;
+  status?: string;
+  customerName?: string;
+  customer?: { name?: string };
+}
+
+export interface DriverOption {
+  id: number;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  available?: boolean;
+}
+
+export interface VehicleOption {
+  id: number;
+  registrationNumber?: string;
+  model?: string;
+  status?: string;
+  available?: boolean;
 }
