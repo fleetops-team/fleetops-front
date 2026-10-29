@@ -1,23 +1,19 @@
-// CONTRAT PROVISOIRE : à synchroniser avec le backend Spring Boot.
-// Les champs ci-dessous sont proposés, pas encore validés.
-
-// TODO DIARRA:
-// - Confirmer les champs avec l'entité Vehicle du backend.
-// - Définir l'unité de capacité.
-// - Vérifier l'unicité de l'immatriculation.
-// - Définir les règles de disponibilité.
+export type VehicleStatus = 'AVAILABLE' | 'IN_USE' | 'MAINTENANCE';
 
 export interface Vehicle {
   id: number;
   registrationNumber: string;
-  model: string;
-  capacity: number;
-  available: boolean;
+  model: string | null;
+  capacityKg: number;
+  status: VehicleStatus;
 }
 
-export interface VehicleRequest {
+export interface CreateVehicleRequest {
   registrationNumber: string;
-  model: string;
-  capacity: number;
-  available: boolean;
+  model: string | null;
+  capacityKg: number;
+}
+
+export interface UpdateVehicleRequest extends CreateVehicleRequest {
+  status: VehicleStatus;
 }

@@ -1,1 +1,228 @@
-<p>vehicles works!</p>
+<div class="vehicles-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">VEHICLE FLEET</span>
+      <h2>Vehicles Management</h2>
+      <p>Manage your fleet and the status of each vehicle.</p>
+    </div>
+    <button type="button" class="add-btn" (click)="openAddForm()">
+      <span>+</span>
+      Add Vehicle
+    </button>
+  </div>
+
+  <p *ngIf="successMessage" class="success-message">{{ successMessage }}</p>
+
+  <div class="vehicles-toolbar">
+    <input
+      type="search"
+      placeholder="Search vehicles by registration or model..."
+      [(ngModel)]="searchTerm"
+    />
+    <select [(ngModel)]="statusFilter" aria-label="Filter by status">
+      <option value="ALL">All statuses</option>
+      <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+    </select>
+  </div>
+
+  <section class="vehicles-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Vehicles</h3>
+        <p>{{ availableCount }} available out of {{ vehicles.length }}</p>
+      </div>
+
+      <span class="vehicle-count">{{ filteredVehicles.length }} vehicles</span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">Loading vehicles...</p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadVehicles()">Retry</button>
+    </div>
+
+    <div *ngIf="!loading && !error && vehicles.length === 0" class="state-message">
+      No vehicles found.
+    </div>
+
+    <div
+      *ngIf="!loading && !error && vehicles.length > 0 && filteredVehicles.length === 0"
+      class="state-message"
+    >
+      No vehicle matches your search.
+    </div>
+
+    <div *ngIf="!loading && filteredVehicles.length > 0" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Vehicle</th>
+            <th>Model</th>
+            <th>Capacity</th>
+            <th>Status</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let vehicle of filteredVehicles">
+            <td>
+              <div class="vehicle-cell">
+                <span class="vehicle-avatar">
+                  {{ vehicle.registrationNumber.charAt(0).toUpperCase() }}
+                </span>
+                <div>
+                  <strong>{{ vehicle.registrationNumber }}</strong>
+                  <small>ID #{{ vehicle.id }}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>{{ vehicle.model || '—' }}</td>
+            <td>{{ vehicle.capacityKg | number: '1.0-2' }} kg</td>
+
+            <td>
+              <select
+                class="status-select"
+                [ngClass]="'status-' + vehicle.status.toLowerCase()"
+                [ngModel]="vehicle.status"
+                (ngModelChange)="changeStatus(vehicle, $event)"
+                [disabled]="updatingId === vehicle.id"
+                [attr.aria-label]="'Status of ' + vehicle.registrationNumber"
+              >
+                <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+              </select>
+            </td>
+
+            <td class="actions-col">
+              <button type="button" class="action-btn" (click)="openEditForm(vehicle)">
+                Edit
+              </button>
+              <button type="button" class="action-btn action-danger" (click)="askDelete(vehicle)">
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Add / Edit Vehicle Modal -->
+<div *ngIf="showForm" class="modal-overlay" (click)="closeForm()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vehicle-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">VEHICLE MANAGEMENT</span>
+        <h2 id="vehicle-form-title">{{ editingVehicle ? 'Edit Vehicle' : 'Add New Vehicle' }}</h2>
+        <p>
+          {{ editingVehicle ? 'Update the vehicle details.' : 'Enter the details to register a new vehicle.' }}
+        </p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="closeForm()">×</button>
+    </div>
+
+    <form class="vehicle-form" #vehicleForm="ngForm" (ngSubmit)="saveVehicle()">
+      <div class="form-field">
+        <label for="vehicle-registration">Registration Number *</label>
+        <input
+          id="vehicle-registration"
+          type="text"
+          name="registrationNumber"
+          placeholder="e.g. AB-123-CD"
+          [(ngModel)]="form.registrationNumber"
+          required
+          maxlength="50"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="vehicle-model">Model</label>
+        <input
+          id="vehicle-model"
+          type="text"
+          name="model"
+          placeholder="e.g. Renault Master"
+          [(ngModel)]="form.model"
+          maxlength="100"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="vehicle-capacity">Capacity (kg) *</label>
+        <input
+          id="vehicle-capacity"
+          type="number"
+          name="capacityKg"
+          placeholder="e.g. 1500"
+          [(ngModel)]="form.capacityKg"
+          required
+          min="1"
+          step="0.01"
+        />
+      </div>
+
+      <div *ngIf="editingVehicle" class="form-field">
+        <label for="vehicle-status">Status</label>
+        <select id="vehicle-status" name="status" [(ngModel)]="form.status">
+          <option *ngFor="let s of statuses" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+
+      <p *ngIf="saveError" class="form-error">{{ saveError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="closeForm()">Cancel</button>
+
+        <button type="submit" class="save-btn" [disabled]="vehicleForm.invalid || saving">
+          {{ saving ? 'Saving...' : (editingVehicle ? 'Save Changes' : 'Create Vehicle') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="vehicleToDelete" class="modal-overlay" (click)="cancelDelete()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vehicle-delete-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">VEHICLE MANAGEMENT</span>
+        <h2 id="vehicle-delete-title">Delete Vehicle</h2>
+        <p>
+          Are you sure you want to delete
+          <strong>{{ vehicleToDelete.registrationNumber }}</strong>?
+          The vehicle will no longer appear in the list.
+        </p>
+      </div>
+
+      <button type="button" class="modal-close" aria-label="Close" (click)="cancelDelete()">×</button>
+    </div>
+
+    <div class="delete-body">
+      <p *ngIf="deleteError" class="form-error">{{ deleteError }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="cancel-btn" (click)="cancelDelete()">Cancel</button>
+        <button type="button" class="danger-btn" [disabled]="deleting" (click)="confirmDelete()">
+          {{ deleting ? 'Deleting...' : 'Delete Vehicle' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
