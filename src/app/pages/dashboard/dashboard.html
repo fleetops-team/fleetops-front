@@ -8,44 +8,53 @@
     </div>
     <span class="overview-label">Operations overview</span>
   </section>
-
+  
   <section class="stats-grid">
-    <div class="stat-card">
+    <a routerLink="/orders" class="stat-card">
       <div class="stat-top">
         <span>Total Orders</span>
-        <span class="stat-icon"><lucide-icon [img]="Package" [size]="22"></lucide-icon></span>
+        <span class="stat-icon blue">
+          <lucide-icon [img]="Package" [size]="22"></lucide-icon>
+        </span>
       </div>
-      <strong>—</strong>
-      <small>Awaiting backend data</small>
-    </div>
+      <strong class="stat-value">{{ loading() ? '—' : totalOrders() }}</strong>
+      <p class="stat-description">Total customer orders</p>
+    </a>
 
-    <div class="stat-card">
+    <a routerLink="/deliveries" class="stat-card">
       <div class="stat-top">
         <span>Active Deliveries</span>
-        <span class="stat-icon"><lucide-icon [img]="Truck" [size]="22"></lucide-icon></span>
+        <span class="stat-icon teal">
+          <lucide-icon [img]="Truck" [size]="22"></lucide-icon>
+        </span>
       </div>
-      <strong>—</strong>
-      <small>Awaiting backend data</small>
-    </div>
+      <strong class="stat-value">{{ loading() ? '—' : activeDeliveries() }}</strong>
+      <p class="stat-description">Planned and in-progress deliveries</p>
+    </a>
 
-    <div class="stat-card">
+    <a routerLink="/drivers" class="stat-card">
       <div class="stat-top">
         <span>Available Drivers</span>
-        <span class="stat-icon"><lucide-icon [img]="UserRound" [size]="22"></lucide-icon></span>
+        <span class="stat-icon orange">
+          <lucide-icon [img]="UserRound" [size]="22"></lucide-icon>
+        </span>
       </div>
-      <strong>—</strong>
-      <small>Awaiting backend data</small>
-    </div>
+      <strong class="stat-value">{{ loading() ? '—' : availableDrivers() }}</strong>
+      <p class="stat-description">Drivers ready for assignment</p>
+    </a>
 
-    <div class="stat-card">
+    <a routerLink="/vehicles" class="stat-card">
       <div class="stat-top">
         <span>Fleet Vehicles</span>
-        <span class="stat-icon"><lucide-icon [img]="CarFront" [size]="22"></lucide-icon></span>
+        <span class="stat-icon purple">
+          <lucide-icon [img]="CarFront" [size]="22"></lucide-icon>
+        </span>
       </div>
-      <strong>—</strong>
-      <small>Awaiting backend data</small>
-    </div>
+      <strong class="stat-value">{{ loading() ? '—' : totalVehicles() }}</strong>
+      <p class="stat-description">Total registered vehicles</p>
+    </a>
   </section>
+
 
   <section class="analytics-grid">
     <div class="panel">
@@ -56,12 +65,42 @@
         </div>
         <span class="panel-tag">Overview</span>
       </div>
+      
+      @if (loading()) {
+        <p>Loading delivery performance...</p>
+      } @else if (error()) {
+        <p>{{ error() }}</p>
+      } @else if (deliveries().length === 0) {
+        <div class="empty-state">
+          <h4>No performance data yet</h4>
+          <p>No deliveries available.</p>
+        </div>
+      } @else {
+        <div class="delivery-summary">
+          <div class="delivery-metric">
+            <strong>{{ deliveries().length }}</strong>
+            <span>Total deliveries</span>
+          </div>
 
-      <div class="empty-state">
-        <span class="empty-icon"><lucide-icon [img]="ChartNoAxesColumn" [size]="28"></lucide-icon></span>
-        <h4>No performance data yet</h4>
-        <p>Charts will appear when delivery data is available.</p>
-      </div>
+          <div class="delivery-metric">
+            <strong>{{ deliveryStatusCounts().delivered }}</strong>
+            <span>Delivered</span>
+          </div>
+
+          <div class="delivery-metric">
+            <strong>{{ deliveryStatusCounts().inProgress }}</strong>
+            <span>In Progress</span>
+          </div>
+        </div>
+
+        <div class="delivery-status-list">
+          <div>Pending: {{ deliveryStatusCounts().pending }}</div>
+          <div>Planned: {{ deliveryStatusCounts().planned }}</div>
+          <div>In Progress: {{ deliveryStatusCounts().inProgress }}</div>
+          <div>Delivered: {{ deliveryStatusCounts().delivered }}</div>
+          <div>Failed: {{ deliveryStatusCounts().failed }}</div>
+        </div>
+      }
     </div>
 
     <div class="panel">
@@ -71,12 +110,69 @@
           <p>Current operational availability</p>
         </div>
       </div>
-
+      
+    @if (loading()) {
+      <p>Loading fleet status...</p>
+    } @else if (error()) {
+      <p>{{ error() }}</p>
+    } @else if (totalVehicles() === 0) {
       <div class="empty-state">
-        <span class="empty-icon"><lucide-icon [img]="Truck" [size]="28"></lucide-icon></span>
         <h4>No fleet data yet</h4>
-        <p>Vehicle status will appear here.</p>
+        <p>No vehicles registered.</p>
       </div>
+    } @else {
+      <div class="fleet-total">
+        <strong>{{ totalVehicles() }}</strong>
+        <span>Total vehicles</span>
+      </div>
+
+      <div class="fleet-progress"
+          role="img"
+          [attr.aria-label]="'Fleet: ' + availableVehicles() + ' available, ' + inUseVehicles() + ' in use, ' + maintenanceVehicles() + ' in maintenance'">
+        <div class="progress-segment available"
+            [style.width.%]="availableVehicles() / totalVehicles() * 100">
+        </div>
+        <div class="progress-segment delivery"
+            [style.width.%]="inUseVehicles() / totalVehicles() * 100">
+        </div>
+        <div class="progress-segment maintenance"
+            [style.width.%]="maintenanceVehicles() / totalVehicles() * 100">
+        </div>
+      </div>
+
+      <div class="fleet-list">
+        <div class="fleet-item">
+          <span class="fleet-name">
+            <span class="fleet-dot available"></span>
+            Available
+          </span>
+          <span class="fleet-count">
+            <strong>{{ availableVehicles() }}</strong>
+          </span>
+        </div>
+
+        <div class="fleet-item">
+          <span class="fleet-name">
+            <span class="fleet-dot delivery"></span>
+            In Use
+          </span>
+          <span class="fleet-count">
+            <strong>{{ inUseVehicles() }}</strong>
+          </span>
+        </div>
+
+        <div class="fleet-item">
+          <span class="fleet-name">
+            <span class="fleet-dot maintenance"></span>
+            Maintenance
+          </span>
+          <span class="fleet-count">
+            <strong>{{ maintenanceVehicles() }}</strong>
+          </span>
+        </div>
+      </div>
+    }
+
     </div>
   </section>
 
@@ -88,11 +184,48 @@
       </div>
       <a routerLink="/orders" class="view-all">View all orders →</a>
     </div>
+    @if (loading()) {
+      <p>Loading recent orders...</p>
+    } @else if (error()) {
+      <p>{{ error() }}</p>
+    } @else if (recentOrders().length === 0) {
+      <div class="empty-state compact">
+        <h4>No orders to display</h4>
+        <p>No customer orders available yet.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ORDER ID</th>
+              <th>CUSTOMER</th>
+              <th>DATE</th>
+              <th>WEIGHT</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
 
-    <div class="empty-state compact">
-      <span class="empty-icon"><lucide-icon [img]="ClipboardList" [size]="28"></lucide-icon></span>
-      <h4>No orders to display</h4>
-      <p>Recent orders will appear here once connected to the backend.</p>
-    </div>
+          <tbody>
+            @for (order of recentOrders(); track order.id) {
+              <tr>
+                <td class="delivery-id">#{{ order.id }}</td>
+                <td class="customer-name">{{ order.customerName }}</td>
+                <td>{{ order.orderDate | date:'dd/MM/yyyy' }}</td>
+                <td>{{ order.totalWeight }} kg</td>
+                <td>
+                  <span class="status-badge"
+                        [class.delivered]="order.status === 'CONFIRMED'"
+                        [class.pending]="order.status === 'PENDING'">
+                    {{ order.status }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
   </section>
 </div>
