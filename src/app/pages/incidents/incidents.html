@@ -1,1 +1,314 @@
-<p>incidents works!</p>
+
+<div class="incidents-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">INCIDENT TRACKING</span>
+      <h2>Incidents Management</h2>
+      <p>Monitor, report and resolve incidents across your routes.</p>
+    </div>
+
+    <button type="button" class="add-btn" (click)="openAddForm()">
+      <span>+</span>
+      Report Incident
+    </button>
+  </div>
+
+  <p *ngIf="successMessage" class="success-message">
+    {{ successMessage }}
+  </p>
+
+  <div class="incidents-toolbar">
+    <input
+      type="search"
+      placeholder="Search by type, description, incident or route ID..."
+      [(ngModel)]="searchTerm"
+      aria-label="Search incidents"
+    />
+
+    <select [(ngModel)]="statusFilter" aria-label="Filter by status">
+      <option value="ALL">All statuses</option>
+      <option value="OPEN">Open</option>
+      <option value="IN_PROGRESS">In Progress</option>
+      <option value="RESOLVED">Resolved</option>
+    </select>
+  </div>
+
+  <section class="incidents-card">
+    <div class="card-heading">
+      <div>
+        <h3>All Incidents</h3>
+        <p>
+          {{ openCount }} open ·
+          {{ inProgressCount }} in progress ·
+          {{ resolvedCount }} resolved
+        </p>
+      </div>
+
+      <span class="incident-count">
+        {{ filteredIncidents.length }} incidents
+      </span>
+    </div>
+
+    <p *ngIf="loading" class="state-message">
+      Loading incidents...
+    </p>
+
+    <div *ngIf="error" class="error-message">
+      {{ error }}
+      <button type="button" (click)="loadIncidents()">Retry</button>
+    </div>
+
+    <p
+      *ngIf="!loading && !error && incidents.length === 0"
+      class="state-message"
+    >
+      No incidents reported yet.
+    </p>
+
+    <p
+      *ngIf="!loading && !error && incidents.length > 0 && filteredIncidents.length === 0"
+      class="state-message"
+    >
+      No incidents match your filters.
+    </p>
+
+    <div
+      *ngIf="!loading && !error && filteredIncidents.length > 0"
+      class="table-wrapper"
+    >
+      <table>
+        <thead>
+          <tr>
+            <th>Incident</th>
+            <th>Route</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Resolved</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let incident of filteredIncidents">
+            <td>
+              <strong class="incident-id">#{{ incident.id }}</strong>
+            </td>
+
+            <td>Route #{{ incident.routeId }}</td>
+            <td>{{ incident.type }}</td>
+            <td class="description-cell">{{ incident.description }}</td>
+
+            <td>
+              <span
+                class="badge"
+                [class.badge-open]="incident.status === 'OPEN'"
+                [class.badge-progress]="incident.status === 'IN_PROGRESS'"
+                [class.badge-resolved]="incident.status === 'RESOLVED'"
+              >
+                {{ statusLabel(incident.status) }}
+              </span>
+            </td>
+
+            <td>{{ incident.createdAt | date:'dd MMM yyyy, HH:mm' }}</td>
+            <td>
+              {{ incident.resolvedAt
+                ? (incident.resolvedAt | date:'dd MMM yyyy, HH:mm')
+                : '—' }}
+            </td>
+
+            <td class="actions-col">
+              <button
+                type="button"
+                class="action-btn"
+                (click)="openEditForm(incident)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="action-btn action-danger"
+                (click)="askDelete(incident)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- Create / Edit Modal -->
+<div *ngIf="showForm" class="modal-overlay" (click)="closeForm()">
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="incident-form-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">INCIDENT MANAGEMENT</span>
+        <h2 id="incident-form-title">
+          {{ editingIncident ? 'Edit Incident' : 'Report New Incident' }}
+        </h2>
+        <p>
+          {{ editingIncident
+            ? 'Update the incident details and status.'
+            : 'Provide the details of the incident.' }}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close"
+        [disabled]="saving"
+        (click)="closeForm()"
+      >×</button>
+    </div>
+
+    <form class="incident-form" #incidentForm="ngForm" (ngSubmit)="saveIncident()">
+      <div class="form-field">
+        <label for="incident-route">Route ID *</label>
+        <input
+          id="incident-route"
+          type="number"
+          name="routeId"
+          [(ngModel)]="form.routeId"
+          [readonly]="!!editingIncident"
+          required
+          min="1"
+          step="1"
+          placeholder="e.g. 1"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="incident-type">Incident Type *</label>
+        <input
+          id="incident-type"
+          type="text"
+          name="type"
+          [(ngModel)]="form.type"
+          required
+          maxlength="50"
+          placeholder="e.g. TRAFFIC"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="incident-description">Description *</label>
+        <textarea
+          id="incident-description"
+          name="description"
+          [(ngModel)]="form.description"
+          required
+          rows="4"
+          placeholder="Describe the incident..."
+        ></textarea>
+      </div>
+
+      <div *ngIf="editingIncident" class="form-field">
+        <label for="incident-status">Status *</label>
+        <select
+          id="incident-status"
+          name="status"
+          [(ngModel)]="form.status"
+          required
+        >
+          <option value="OPEN">Open</option>
+          <option value="IN_PROGRESS">In Progress</option>
+          <option value="RESOLVED">Resolved</option>
+        </select>
+      </div>
+
+      <p *ngIf="saveError" class="form-error">{{ saveError }}</p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="saving"
+          (click)="closeForm()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="save-btn"
+          [disabled]="incidentForm.invalid || saving"
+        >
+          {{ saving
+            ? 'Saving...'
+            : (editingIncident ? 'Save Changes' : 'Create Incident') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div
+  *ngIf="incidentToDelete"
+  class="modal-overlay"
+  (click)="cancelDelete()"
+>
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="incident-delete-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <div>
+        <span class="eyebrow">INCIDENT MANAGEMENT</span>
+        <h2 id="incident-delete-title">Delete Incident</h2>
+        <p>
+          Are you sure you want to delete incident
+          <strong>#{{ incidentToDelete.id }}</strong>?
+          This action cannot be undone.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close"
+        [disabled]="deleting"
+        (click)="cancelDelete()"
+      >×</button>
+    </div>
+
+    <div class="delete-body">
+      <p *ngIf="deleteError" class="form-error">{{ deleteError }}</p>
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="cancel-btn"
+          [disabled]="deleting"
+          (click)="cancelDelete()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="danger-btn"
+          [disabled]="deleting"
+          (click)="confirmDelete()"
+        >
+          {{ deleting ? 'Deleting...' : 'Delete Incident' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
