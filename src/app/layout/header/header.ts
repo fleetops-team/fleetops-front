@@ -3,12 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
-import {
-  LucideAngularModule,
-  Bell,
-  ChevronDown,
-  Search
-} from 'lucide-angular';
+import { LucideAngularModule, ChevronDown } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
 
 
@@ -42,9 +37,7 @@ export class Header {
     });
   }
 
-  readonly Bell = Bell;
   readonly ChevronDown = ChevronDown;
-  readonly Search = Search;
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
