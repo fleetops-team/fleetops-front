@@ -1,11 +1,16 @@
-<div class="app-layout">
-  <app-sidebar></app-sidebar>
 
-  <div class="app-main">
-    <app-header></app-header>
+@if (router.url === '/login') {
+  <router-outlet></router-outlet>
+} @else {
+  <div class="app-layout">
+    <app-sidebar></app-sidebar>
 
-    <main class="main-content">
-      <router-outlet></router-outlet>
-    </main>
+    <div class="app-main">
+      <app-header></app-header>
+
+      <main class="main-content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
   </div>
-</div>
+}

@@ -1,5 +1,5 @@
 
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
@@ -9,6 +9,8 @@ import {
   ChevronDown,
   Search
 } from 'lucide-angular';
+import { AuthService } from '../../core/auth/auth.service';
+
 
 @Component({
   selector: 'app-header',
@@ -19,6 +21,26 @@ import {
 })
 export class Header {
   private readonly router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly accountMenuOpen = signal(false);
+
+  toggleAccountMenu(): void {
+    this.accountMenuOpen.update(open => !open);
+  }
+
+  logout(): void {
+    this.accountMenuOpen.set(false);
+
+    this.auth.logout().subscribe({
+      next: () => {
+        this.router.navigateByUrl('/login');
+      },
+      error: () => {
+        // Ne pas considérer la session comme terminée si la requête échoue.
+        console.error('Logout failed');
+      }
+    });
+  }
 
   readonly Bell = Bell;
   readonly ChevronDown = ChevronDown;

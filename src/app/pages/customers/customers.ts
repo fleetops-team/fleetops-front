@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Customer } from '../../core/models/customer.model';
 import { CustomerService } from '../../core/services/customer.service';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
   selector: 'app-customers',
@@ -13,6 +14,7 @@ import { CustomerService } from '../../core/services/customer.service';
 export class Customers implements OnInit {
 
   private readonly customerService = inject(CustomerService);
+  readonly auth = inject(AuthService);
 
   customers: Customer[] = [];
   searchTerm = '';

@@ -24,19 +24,55 @@
 
     <div class="header-divider"></div>
 
-    <div class="header-user">
-      <div class="avatar">A</div>
+    <div class="account-container">
+      <button
+        type="button"
+        class="header-user"
+        (click)="toggleAccountMenu()"
+        [attr.aria-expanded]="accountMenuOpen()"
+        aria-label="Menu du compte"
+      >
+        <div class="avatar">
+          {{ auth.currentUser()?.firstName?.charAt(0) || 'U' }}
+        </div>
 
-      <div class="user-details">
-        <strong>Administrator</strong>
-        <span>Fleet Manager</span>
-      </div>
+        <div class="user-details">
+          <strong>
+            {{ auth.currentUser()?.firstName }}
+            {{ auth.currentUser()?.lastName }}
+          </strong>
 
-      <lucide-icon
-        [img]="ChevronDown"
-        [size]="16"
-        class="chevron">
-      </lucide-icon>
+          <span>
+            {{ auth.currentUser()?.role === 'ADMIN'
+              ? 'Administrateur'
+              : 'Responsable logistique' }}
+          </span>
+        </div>
+
+        <lucide-icon
+          [img]="ChevronDown"
+          [size]="16"
+          class="chevron">
+        </lucide-icon>
+      </button>
+
+      @if (accountMenuOpen()) {
+        <div class="account-dropdown">
+          <div class="account-info">
+            <strong>{{ auth.currentUser()?.email }}</strong>
+            <span>{{ auth.currentUser()?.role }}</span>
+          </div>
+
+          <button
+            type="button"
+            class="account-action"
+            (click)="logout()"
+          >
+            Se déconnecter / Changer de compte
+          </button>
+        </div>
+      }
     </div>
+
   </div>
 </header>

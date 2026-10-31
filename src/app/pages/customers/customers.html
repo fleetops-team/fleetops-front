@@ -5,9 +5,14 @@
         <h2>Customers Management</h2>
         <p>Manage your customers and their contact information.</p>
     </div>
-    <button type="button" class="add-customer-btn" (click)="openAddForm()">
-        <span>+</span>
-        Add Customer
+    <button
+      *ngIf="auth.hasRole('ADMIN')"
+      type="button"
+      class="add-customer-btn"
+      (click)="openAddForm()"
+    >
+      <span>+</span>
+      Add Customer
     </button>
 </div>
   <div class="customer-toolbar">
@@ -52,7 +57,7 @@
             <th>Email</th>
             <th>Phone</th>
             <th>Created At</th>
-            <th>Actions</th>
+            <th *ngIf="auth.hasRole('ADMIN')">Actions</th>
           </tr>
         </thead>
 
@@ -73,22 +78,26 @@
             <td>{{ customer.email }}</td>
             <td>{{ customer.phone || '—' }}</td>
             <td>{{ customer.createdAt | date:'dd MMM yyyy' }}</td>
-            <td class="customer-actions">
-              <button
-              type="button"
-              class="edit-btn"
-              (click)="openEditForm(customer)"
-              >
-              Edit
-            </button>
-            <button
-            type="button"
-            class="delete-btn"
-            (click)="deleteCustomer(customer)"
+            <td
+              *ngIf="auth.hasRole('ADMIN')"
+              class="customer-actions"
             >
-            Delete
-          </button>
-        </td>
+              <button
+                type="button"
+                class="edit-btn"
+                (click)="openEditForm(customer)"
+              >
+                Edit
+              </button>
+
+              <button
+                type="button"
+                class="delete-btn"
+                (click)="deleteCustomer(customer)"
+              >
+                Delete
+              </button>
+            </td>
           </tr>
         </tbody>
       </table>
@@ -97,7 +106,7 @@
 </div>
 <!-- Add Customer Modal -->
 <div
-  *ngIf="showAddForm"
+  *ngIf="showAddForm && auth.hasRole('ADMIN')"
   class="modal-overlay"
   (click)="closeAddForm()"
 >
