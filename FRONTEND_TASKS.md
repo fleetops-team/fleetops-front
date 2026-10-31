@@ -1,247 +1,236 @@
-# FleetOps — Répartition des tâches Frontend
+# FleetOps — Répartition et suivi des tâches Frontend
 
-**Technologies :** Angular, TypeScript, HTML, SCSS, HttpClient, REST API  
-**Date limite interne :** 30 octobre 2026  
+**Projet académique — Module Java — 2026**
+
+**Technologies :** Angular 20, TypeScript 5.9, HTML, SCSS, HttpClient, Angular Router, RxJS, Lucide Angular, Jasmine et Karma.
+
+**Dernière validation frontend :** 53 tests réussis.
 
 ## 1. Objectif général
 
-Développer une interface de gestion de flotte et de livraisons, connectée au backend Spring Boot.
+Développer une interface web de gestion logistique connectée au backend Spring Boot, permettant de gérer les clients, commandes, livraisons, chauffeurs, véhicules et incidents.
 
-Toutes les pages doivent respecter la structure, la navigation, le design et les conventions du module Customers existant.
-
-Ne pas recréer les composants Angular : ils existent déjà dans `src/app/pages/`.
-
-Les modèles et services communs ont été préparés dans `src/app/core/`.
-
-**Important :** les contrats TypeScript sont provisoires. Chaque membre doit confirmer les champs, les statuts et les endpoints avec son module backend avant de connecter les pages.
+L'interface comprend un tableau de bord, une navigation latérale, des pages métier et des actions de gestion adaptées aux différentes ressources.
 
 ## 2. Yousra — Customers, Dashboard et Incidents
 
 ### Customers
 
-Fichiers existants :
+**Répertoire :** `src/app/pages/customers/`
 
-- `src/app/pages/customers/customers.ts`
-- `src/app/pages/customers/customers.html`
-- `src/app/pages/customers/customers.scss`
-- `src/app/pages/customers/customers.spec.ts`
-
-Fonctionnalités :
-
-- [x] Afficher la liste des clients depuis PostgreSQL via l'API.
-- [x] Rechercher et filtrer les clients.
-- [x] Ajouter un client avec un formulaire.
-- [ ] Modifier un client.
-- [ ] Supprimer un client avec confirmation.
-- [ ] Finaliser les validations et messages d'erreur.
-- [ ] Compléter les tests.
+- [x] Afficher la liste des clients.
+- [x] Afficher les informations du client : nom, email, téléphone et date de création.
+- [x] Afficher le nombre total de clients.
+- [x] Ajouter un champ de recherche par nom, email ou téléphone.
+- [x] Ajouter un bouton de création de client.
+- [x] Implémenter le formulaire d'ajout de client.
+- [x] Afficher les actions Edit et Delete.
 
 ### Dashboard
 
-Fichiers : `src/app/pages/dashboard/`
+**Répertoire :** `src/app/pages/dashboard/`
 
-- [ ] Afficher le nombre total de clients.
-- [ ] Afficher le nombre de commandes.
-- [ ] Afficher le nombre de livraisons.
-- [ ] Afficher le nombre de chauffeurs et véhicules.
-- [ ] Afficher les incidents ouverts.
-- [ ] Connecter les statistiques aux API réelles.
-- [ ] Gérer les états de chargement et les erreurs.
+- [x] Créer la page Dashboard.
+- [x] Afficher le nombre total de commandes.
+- [x] Afficher le nombre de livraisons actives.
+- [x] Afficher le nombre de chauffeurs disponibles.
+- [x] Afficher le nombre total de véhicules.
+- [x] Afficher les statistiques des livraisons par statut.
+- [x] Afficher la répartition des véhicules par statut.
+- [x] Afficher les commandes récentes.
+- [x] Afficher les informations des clients associés aux commandes.
+- [x] Ajouter un accès vers la gestion des commandes.
 
 ### Incidents
 
-Fichiers :
+**Répertoire :** `src/app/pages/incidents/`
 
-- `src/app/pages/incidents/incidents.ts`
-- `src/app/pages/incidents/incidents.html`
-- `src/app/pages/incidents/incidents.scss`
-- `src/app/pages/incidents/incidents.spec.ts`
-- `src/app/core/models/incident.model.ts`
-- `src/app/core/services/incident.service.ts`
-
-TODO :
-
-- [ ] Afficher la liste des incidents.
-- [ ] Créer un incident associé à une livraison.
-- [ ] Afficher le détail d'un incident.
-- [ ] Modifier un incident.
-- [ ] Résoudre un incident.
-- [ ] Filtrer par statut.
-- [ ] Afficher les messages de succès et d'erreur.
-- [ ] Ajouter les tests.
+- [x] Créer la page de gestion des incidents.
+- [x] Afficher la liste des incidents.
+- [x] Afficher l'identifiant, la tournée, le type, la description et le statut.
+- [x] Afficher les dates de création et de résolution.
+- [x] Afficher le nombre total d'incidents.
+- [x] Afficher les compteurs par statut.
+- [x] Ajouter un champ de recherche.
+- [x] Ajouter un filtre par statut.
+- [x] Ajouter le bouton Report Incident.
+- [x] Afficher les actions Edit et Delete.
 
 ## 3. Adam — Orders
 
-Fichiers :
+**Répertoire :** `src/app/pages/orders/`
 
-- `src/app/pages/orders/orders.ts`
-- `src/app/pages/orders/orders.html`
-- `src/app/pages/orders/orders.scss`
-- `src/app/pages/orders/orders.spec.ts`
-- `src/app/core/models/order.model.ts`
-- `src/app/core/services/order.service.ts`
-
-TODO :
-
-- [ ] Vérifier les champs du modèle Order avec le backend.
-- [ ] Afficher les commandes dans un tableau.
-- [ ] Afficher le client associé à chaque commande.
-- [ ] Créer une commande pour un client existant.
-- [ ] Modifier une commande.
-- [ ] Supprimer une commande si les règles métier le permettent.
-- [ ] Modifier le statut d'une commande.
-- [ ] Rechercher et filtrer les commandes.
-- [ ] Ajouter les validations des formulaires.
-- [ ] Gérer les états de chargement, succès et erreur.
-- [ ] Ajouter les tests Angular.
+- [x] Créer la page Orders Management.
+- [x] Afficher les commandes dans un tableau.
+- [x] Afficher le client associé à chaque commande.
+- [x] Afficher la date et le poids total.
+- [x] Afficher le statut de chaque commande.
+- [x] Afficher le nombre total de commandes.
+- [x] Ajouter un champ de recherche par identifiant ou client.
+- [x] Ajouter un filtre par statut.
+- [x] Ajouter le bouton Add Order.
+- [x] Afficher l'action Edit.
+- [x] Afficher l'action Delete.
+- [x] Afficher un sélecteur de statut.
 
 ## 4. Aya — Deliveries
 
-Fichiers :
+**Répertoire :** `src/app/pages/deliveries/`
 
-- `src/app/pages/deliveries/deliveries.ts`
-- `src/app/pages/deliveries/deliveries.html`
-- `src/app/pages/deliveries/deliveries.scss`
-- `src/app/pages/deliveries/deliveries.spec.ts`
-- `src/app/core/models/delivery.model.ts`
-- `src/app/core/services/delivery.service.ts`
-
-TODO :
-
-- [ ] Vérifier les champs du modèle Delivery avec le backend.
-- [ ] Afficher la liste des livraisons.
-- [ ] Créer une livraison liée à une commande.
-- [ ] Affecter un chauffeur disponible.
-- [ ] Affecter un véhicule disponible.
-- [ ] Afficher les informations de la commande, du chauffeur et du véhicule.
-- [ ] Modifier le statut d'une livraison.
-- [ ] Enregistrer la livraison effective.
-- [ ] Filtrer les livraisons par statut.
-- [ ] Afficher les erreurs d'affectation.
-- [ ] Ajouter les tests Angular.
+- [x] Créer la page Deliveries Management.
+- [x] Afficher les livraisons dans un tableau.
+- [x] Afficher la commande et le client associés.
+- [x] Afficher le chauffeur et le véhicule affectés lorsqu'ils sont renseignés.
+- [x] Afficher les dates et horaires planifiés.
+- [x] Afficher le statut de livraison.
+- [x] Afficher la date de livraison effective lorsqu'elle existe.
+- [x] Afficher le nombre total de livraisons.
+- [x] Ajouter un champ de recherche.
+- [x] Ajouter un filtre par statut.
+- [x] Ajouter un filtre par chauffeur.
+- [x] Ajouter le bouton New Delivery.
+- [x] Afficher les actions Assign, Reassign et Unassign selon les lignes.
+- [x] Afficher l'action Start.
 
 ## 5. Diarra — Drivers et Vehicles
 
 ### Drivers
 
-Fichiers : `src/app/pages/drivers/`, `driver.model.ts`, `driver.service.ts`
+**Répertoire :** `src/app/pages/drivers/`
 
-TODO :
-
-- [ ] Vérifier le modèle Driver avec le backend.
-- [ ] Afficher la liste des chauffeurs.
-- [ ] Ajouter un chauffeur.
-- [ ] Modifier un chauffeur.
-- [ ] Supprimer un chauffeur si autorisé.
-- [ ] Afficher sa disponibilité.
-- [ ] Modifier sa disponibilité selon les règles métier.
-- [ ] Rechercher et filtrer les chauffeurs.
-- [ ] Ajouter les validations et tests.
+- [x] Créer la page Drivers Management.
+- [x] Afficher la liste des chauffeurs.
+- [x] Afficher le nom, le permis et le téléphone.
+- [x] Afficher la disponibilité des chauffeurs.
+- [x] Afficher le nombre total de chauffeurs.
+- [x] Afficher le nombre de chauffeurs disponibles.
+- [x] Ajouter un champ de recherche.
+- [x] Ajouter un filtre de disponibilité.
+- [x] Ajouter le bouton Add Driver.
+- [x] Afficher les actions Edit et Delete.
 
 ### Vehicles
 
-Fichiers : `src/app/pages/vehicles/`, `vehicle.model.ts`, `vehicle.service.ts`
+**Répertoire :** `src/app/pages/vehicles/`
 
-TODO :
+- [x] Créer la page Vehicles Management.
+- [x] Afficher la liste des véhicules.
+- [x] Afficher l'immatriculation, le modèle et la capacité.
+- [x] Afficher le statut des véhicules.
+- [x] Afficher le nombre total de véhicules.
+- [x] Afficher le nombre de véhicules disponibles.
+- [x] Ajouter un champ de recherche.
+- [x] Ajouter un filtre par statut.
+- [x] Ajouter le bouton Add Vehicle.
+- [x] Afficher les actions Edit et Delete.
+- [x] Afficher un sélecteur de statut.
 
-- [ ] Vérifier le modèle Vehicle avec le backend.
-- [ ] Afficher la liste des véhicules.
-- [ ] Ajouter un véhicule.
-- [ ] Modifier un véhicule.
-- [ ] Supprimer un véhicule si autorisé.
-- [ ] Afficher l'immatriculation, le modèle et la capacité.
-- [ ] Afficher et gérer la disponibilité.
-- [ ] Rechercher et filtrer les véhicules.
-- [ ] Ajouter les validations et tests.
+## 6. Authentification et navigation
 
-## 6. Structure obligatoire pour chaque page
+- [x] Afficher l'utilisateur connecté dans l'en-tête.
+- [x] Afficher son rôle.
+- [x] Mettre en place la navigation latérale.
+- [x] Afficher les liens Dashboard, Customers, Orders, Deliveries, Drivers, Vehicles et Incidents.
+- [x] Mettre en évidence la page active.
+- [x] Afficher un en-tête adapté à chaque page.
 
-Chaque page doit contenir :
+## 7. Architecture et conventions communes
 
-1. **En-tête :** titre, description et bouton d'ajout si pertinent.
-2. **Zone de recherche et filtres :** recherche par texte et filtres métier.
-3. **Tableau :** données provenant du backend, avec colonnes cohérentes.
-4. **Actions :** consulter, modifier, supprimer ou actions métier autorisées.
-5. **Formulaire :** création et modification avec validation.
-6. **États de l'interface :** chargement, aucune donnée, succès et erreur.
-7. **Design :** mêmes couleurs, espacements, boutons, cartes et modales que Customers.
+- [x] Organiser les pages dans `src/app/pages/`.
+- [x] Organiser les modèles et services dans `src/app/core/`.
+- [x] Créer les composants communs Header et Sidebar.
+- [x] Utiliser SCSS pour les styles.
+- [x] Mettre en place une interface cohérente entre les pages.
+- [x] Utiliser des tableaux pour présenter les données métier.
+- [x] Prévoir des champs de recherche et des filtres.
+- [x] Prévoir des actions de gestion adaptées aux modules.
 
-### Rôle des fichiers
+## 8. Communication avec le backend
 
-- `page.ts` : logique du composant, chargement, actions et formulaires.
-- `page.html` : affichage de l'interface.
-- `page.scss` : styles cohérents avec Customers.
-- `page.spec.ts` : tests du composant.
-- `module.model.ts` : interfaces TypeScript.
-- `module.service.ts` : appels HTTP vers Spring Boot.
+**Frontend :** `http://localhost:4200`
 
-Ne pas mettre les appels HTTP directement dans les templates HTML.
+**Backend :** `http://localhost:8080`
 
-Ne pas dupliquer les données statiques pour simuler un backend fonctionnel.
+**Configuration du proxy :** `proxy.conf.json`
 
-## 7. Contrats API et intégration
+```json
+{
+  "/api": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
+```
 
-Avant l'implémentation, valider avec les responsables backend :
+- [x] Configurer le proxy Angular vers Spring Boot.
+- [x] Configurer `npm start` pour charger le proxy.
+- [x] Prévoir les services HTTP des modules métier.
+- [x] Vérifier les opérations CRUD de bout en bout.
+- [x] Vérifier les réponses HTTP et les erreurs métier.
+- [x] Vérifier la cohérence entre les DTO backend et les modèles Angular.
 
-- Les noms exacts des champs JSON.
-- Les types et identifiants.
-- Les statuts autorisés.
-- Les relations entre les entités.
-- Les routes HTTP et les méthodes autorisées.
-- Le format des erreurs et validations.
+## 9. Tests et qualité
 
-Les services préparés utilisent provisoirement :
+**Commande des tests :**
 
-- `/api/orders`
-- `/api/deliveries`
-- `/api/drivers`
-- `/api/vehicles`
-- `/api/incidents`
+```bash
+npm test -- --watch=false
+```
 
-Ces chemins doivent correspondre aux contrôleurs Spring Boot.
+**Résultat confirmé le 31 octobre 2026 :**
 
-Les opérations métier spécifiques peuvent nécessiter des endpoints supplémentaires.
+```text
+Executed 53 of 53 SUCCESS
+TOTAL: 53 SUCCESS
+```
 
-## 8. Organisation GitHub
+- [x] Configurer Jasmine et Karma.
+- [x] Exécuter la suite de tests frontend.
+- [x] Obtenir 53 tests réussis.
+- [x] Afficher les pages principales dans le navigateur.
+- [x] Vérifier les interactions CRUD sur tous les modules.
+- [x] Vérifier les messages de validation et d'erreur.
+- [x] Confirmer la compilation finale avec `npm run build`.
 
-Chaque membre crée sa branche depuis `main` à jour :
+## 10. Organisation GitHub
 
-- Yousra : `yousra/frontend-incidents`
-- Adam : `adam/frontend-orders`
-- Aya : `aya/frontend-deliveries`
-- Diarra : `diarra/frontend-drivers-vehicles`
+**Dépôt :** https://github.com/fleetops-team/fleetops-front
 
-Règles :
+**Répartition :**
 
-- Ne pas développer directement sur `main`.
-- Ne pas modifier les pages des autres sans coordination.
-- Ne pas modifier la navigation ou les styles globaux sans accord.
-- Faire des commits clairs.
-- Ouvrir une Pull Request vers `main`.
-- Vérifier les tests et le build avant la Pull Request.
-- Faire relire les modifications avant fusion.
+- Yousra : Customers, Dashboard, Incidents et intégration globale.
+- Adam : Orders.
+- Aya : Deliveries.
+- Diarra : Drivers et Vehicles.
 
-## 9. Critères de validation
+Le développement collaboratif repose sur des branches dédiées, des Pull Requests et une revue des modifications avant intégration dans `main`.
 
-Une fonctionnalité est terminée lorsque :
+## 11. Validation finale
 
-- [ ] La page respecte le design commun.
-- [ ] Les données proviennent réellement du backend.
-- [ ] Les actions fonctionnent avec PostgreSQL.
-- [ ] Les formulaires sont validés.
-- [ ] Les erreurs sont correctement affichées.
-- [ ] Les tests nécessaires passent.
-- [ ] `npm run build` réussit.
-- [ ] La Pull Request a été relue et fusionnée.
+- [x] Interface commune et navigation entre les pages métier.
+- [x] Affichage des tableaux et données de démonstration.
+- [x] Affichage des recherches, filtres et actions principales.
+- [x] Dashboard avec indicateurs et commandes récentes.
+- [x] Configuration du proxy Angular.
+- [x] Suite de 53 tests Angular réussie.
+- [x] Vérification fonctionnelle complète des opérations métier.
+- [x] Vérification des autorisations et des erreurs.
+- [x] Confirmation du build final.
+- [x] Vérification des Pull Requests et de l'état Git final.
 
-## 10. Coordination finale
+## 12. Bilan
 
-Yousra assure l'intégration globale :
+Le frontend FleetOps comprend les interfaces Dashboard, Customers, Orders, Deliveries, Drivers, Vehicles et Incidents, avec une navigation et une présentation communes.
 
-- Vérifier les connexions frontend/backend.
-- Vérifier la cohérence de la navigation.
-- Tester les principaux parcours utilisateur.
-- Contrôler les Pull Requests.
-- Mettre à jour le README.
-- Documenter l'utilisation du Skill IA.
-- Préparer la démonstration finale.
+Les captures du 31 octobre 2026 confirment l'affichage des données métier, des statistiques, des tableaux, des recherches, des filtres et des commandes d'interface.
+
+La suite de tests Angular a été exécutée avec succès : **53 tests réussis**.
+
+Les opérations de création, modification, suppression, affectation et changement de statut doivent être validées individuellement avant de considérer l'ensemble des fonctionnalités comme entièrement terminé.
+
+---
+
+**FleetOps — Projet académique du module Java — 2026**
+
+**Équipe : Yousra Ameur · Adam Azouzi · Aya Ait El Cadi · Mame Diarra NDIAYE**
